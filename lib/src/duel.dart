@@ -380,6 +380,12 @@ class _DuelViewState extends State<DuelView> {
     if (n != null) {
       final m = pts[me], o = pts[opp];
       n.finish(m > o ? me : (m < o ? opp : -1));
+      // Çevrimiçi: skor tablosu bir süre gösterilir, sonra sonuç ekranı
+      // (Rövanş orada) kendiliğinden açılır.
+      _auto?.cancel();
+      _auto = Timer(const Duration(seconds: 12), () {
+        if (mounted) _finish();
+      });
     }
   }
 
