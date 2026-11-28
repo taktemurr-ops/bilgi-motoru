@@ -1181,13 +1181,13 @@ class _ShapeViewState extends State<ShapeView> {
   }
 
   List<int> get suggestions {
-    final s = query.trim().toLowerCase();
+    final s = searchKey(query);
     if (s.isEmpty) return const [];
     final out = <int>[];
     for (var i = 0; i < kCountries.length && out.length < 6; i++) {
       if (!hasShape(i) || guesses.contains(i)) continue;
-      final a = countryName(i, lang).toLowerCase();
-      final b = Strings.pick(kCountryNames[i], 'en').toLowerCase();
+      final a = searchKey(countryName(i, lang));
+      final b = searchKey(Strings.pick(kCountryNames[i], 'en'));
       if (a.contains(s) || b.contains(s)) out.add(i);
     }
     return out;
@@ -1297,3 +1297,14 @@ class _ShapeViewState extends State<ShapeView> {
     ]);
   }
 }
+
+/// Arama anahtarı: büyük/küçük harf ve Türkçe noktalı/noktasız i farkı
+/// gözetilmez ("italya" → İtalya, "irak"/"ırak" → Irak). Dart'ın
+/// toLowerCase'i 'İ'yi "i̇" (i + birleşik nokta) yaptığı için önce eşlenir.
+String searchKey(String s) => s
+    .trim()
+    .replaceAll('İ', 'i')
+    .replaceAll('I', 'i')
+    .replaceAll('ı', 'i')
+    .toLowerCase()
+    .replaceAll('\u0307', '');

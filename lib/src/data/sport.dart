@@ -135,6 +135,7 @@ const List<(int, String)> kWinterGames = [
   (2014, 'RU'),
   (2018, 'KR'),
   (2022, 'CN'),
+  (2026, 'IT'),
 ];
 
 /// Futbol Dünya Kupası: (yıl, ev sahibi ISO, şampiyon ISO); '' sorulmaz.
