@@ -122,6 +122,10 @@ class DuelView extends StatefulWidget {
   final BLevel level;
   const DuelView({super.key, required this.ctx, required this.level});
 
+  /// Testler: çevrimiçi maçta bu cihazın oyuncusunu da yapay zekâ oynar.
+  @visibleForTesting
+  static bool autopilot = false;
+
   @override
   State<DuelView> createState() => _DuelViewState();
 }
@@ -140,6 +144,7 @@ class _DuelViewState extends State<DuelView> {
   Timer? _limit;
   Timer? _bot;
   Timer? _tick;
+  Timer? _auto;
   final Stopwatch _watch = Stopwatch()..start();
   final Stopwatch _q = Stopwatch();
 
@@ -183,6 +188,7 @@ class _DuelViewState extends State<DuelView> {
     _limit?.cancel();
     _bot?.cancel();
     _tick?.cancel();
+    _auto?.cancel();
     net?.unlisten(_onNet);
     net?.dispose();
     super.dispose();
@@ -279,6 +285,20 @@ class _DuelViewState extends State<DuelView> {
       });
     }
     _armBot();
+    if (DuelView.autopilot && net != null && mine == null) {
+      final i = idx;
+      final b = duelBotAnswer(q, i, widget.level.d, ctx.spec.seed + 7919 * (me + 1));
+      _auto?.cancel();
+      _auto = Timer(Duration(milliseconds: b.$2), () {
+        if (!mounted || idx != i || over || _ans(me).containsKey(i)) return;
+        setState(() {
+          _ans(me)[i] = b;
+          tapped[me] = b.$1;
+          net?.answer(i, b.$1, b.$2);
+          _tryResolve();
+        });
+      });
+    }
     _tryResolve();
   }
 
